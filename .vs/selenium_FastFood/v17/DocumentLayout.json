@@ -1,0 +1,44 @@
+{
+  "Version": 1,
+  "WorkspaceRootPath": "C:\\c\u00E1c h\u1EC7 qu\u1EA3n tr\u1ECB csdl\\selenium_FastFood\\",
+  "Documents": [
+    {
+      "AbsoluteMoniker": "D:0:0:{1F18F371-DDF4-4042-9D03-72DC5D0004CD}|selenium_FastFood\\selenium_FastFood.csproj|c:\\c\u00E1c h\u1EC7 qu\u1EA3n tr\u1ECB csdl\\selenium_fastfood\\selenium_fastfood\\form1.cs||{A6C744A8-0E4A-4FC6-886A-064283054674}|Form",
+      "RelativeMoniker": "D:0:0:{1F18F371-DDF4-4042-9D03-72DC5D0004CD}|selenium_FastFood\\selenium_FastFood.csproj|solutionrelative:selenium_fastfood\\form1.cs||{A6C744A8-0E4A-4FC6-886A-064283054674}|Form"
+    }
+  ],
+  "DocumentGroupContainers": [
+    {
+      "Orientation": 0,
+      "VerticalTabListWidth": 256,
+      "DocumentGroups": [
+        {
+          "DockedWidth": 200,
+          "SelectedChildIndex": 2,
+          "Children": [
+            {
+              "$type": "Bookmark",
+              "Name": "ST:128:0:{116d2292-e37d-41cd-a077-ebacac4c8cc4}"
+            },
+            {
+              "$type": "Bookmark",
+              "Name": "ST:1:0:{e8b06f53-6d01-11d2-aa7d-00c04f990343}"
+            },
+            {
+              "$type": "Document",
+              "DocumentIndex": 0,
+              "Title": "Form1.cs [Design]",
+              "DocumentMoniker": "C:\\c\u00E1c h\u1EC7 qu\u1EA3n tr\u1ECB csdl\\selenium_FastFood\\selenium_FastFood\\Form1.cs",
+              "RelativeDocumentMoniker": "selenium_FastFood\\Form1.cs",
+              "ToolTip": "C:\\c\u00E1c h\u1EC7 qu\u1EA3n tr\u1ECB csdl\\selenium_FastFood\\selenium_FastFood\\Form1.cs [Design]",
+              "RelativeToolTip": "selenium_FastFood\\Form1.cs [Design]",
+              "Icon": "ae27a6b0-e345-4288-96df-5eaf394ee369.000738|",
+              "WhenOpened": "2026-03-26T12:01:26.926Z",
+              "EditorCaption": " [Design]"
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}
