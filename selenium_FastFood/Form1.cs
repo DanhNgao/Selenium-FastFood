@@ -116,16 +116,39 @@ namespace selenium_FastFood
 
         private async Task RunOneAsync(string caseId)
         {
-            SetUiRunning(true, caseId);
+            SetUiRunning(true, caseId, "Executing test steps...");
 
             try
             {
                 LogLine($"--- {caseId} START ---");
                 var baseUrl = BaseUrl;
+                LogLine($"{caseId} | Phase 1/2: Execute test steps");
+                string expected;
+                if (ExpectedResultsCatalog.TryGetExpected(caseId, out expected))
+                {
+                    LogLine($"{caseId} | Expected: {expected}");
+                }
+                else
+                {
+                    expected = "(No expected template)";
+                }
 
                 var result = await Task.Run(() => LoginTestCases.Run(caseId, baseUrl, false));
-                var status = result.ok ? "PASS" : "FAIL";
-                LogLine($"{caseId} => {status} | {result.details}");
+                SetUiRunning(true, caseId, "Observing expected result...");
+                LogLine($"{caseId} | Phase 2/2: Observe expected result");
+
+                // Short settle window để tránh chốt kết quả khi UI vừa transition xong.
+                await Task.Delay(250);
+
+                var observed = string.IsNullOrWhiteSpace(result.details) ? "(no details)" : result.details;
+                LogLine($"{caseId} | Observed: {observed}");
+
+                // Quy tắc chốt cuối: trùng expected => PASS, ngược lại => FAIL.
+                // result.ok được trả về từ hàm testcase sau khi đã đối chiếu điều kiện mong đợi.
+                var isExpectedMatched = result.ok;
+                var status = isExpectedMatched ? "PASS" : "FAIL";
+                LogLine($"{caseId} | MatchExpected: {(isExpectedMatched ? "YES" : "NO")}");
+                LogLine($"{caseId} | FINAL: {status}");
                 LogLine($"--- {caseId} END ---");
             }
             catch (Exception ex)
@@ -134,15 +157,17 @@ namespace selenium_FastFood
             }
             finally
             {
-                SetUiRunning(false, null);
+                SetUiRunning(false, null, null);
             }
         }
 
-        private void SetUiRunning(bool running, string caseId)
+        private void SetUiRunning(bool running, string caseId, string phase)
         {
             txtBaseUrl.Enabled = !running;
             flowCases.Enabled = !running;
-            lblStatus.Text = running ? ("Running: " + caseId) : "Ready";
+            lblStatus.Text = running
+                ? ("Running: " + caseId + (string.IsNullOrWhiteSpace(phase) ? "" : " | " + phase))
+                : "Ready";
         }
 
         private void LogLine(string text)

@@ -48,5 +48,24 @@ namespace selenium_FastFood.Automation
             By.CssSelector("button[type='submit']"),
             By.XPath("//button[contains(.,'Xác nhận') or contains(.,'Confirm')]")
         };
+
+        public static readonly By[] ForgotPasswordErrorMessages =
+        {
+            By.Id("error-msg"),
+            By.CssSelector(".error-message")
+        };
+
+        public static readonly By[] ForgotPasswordSuccessMessages =
+        {
+            By.Id("success-msg"),
+            By.CssSelector(".success-message")
+        };
+
+        public static readonly By[] ForgotPasswordResetLinks =
+        {
+            By.CssSelector("#success-msg a[href*='ResetPassword' i]"),
+            By.CssSelector("a[href*='ResetPassword' i]"),
+            By.CssSelector("a[href*='reset' i]")
+        };
     }
 }

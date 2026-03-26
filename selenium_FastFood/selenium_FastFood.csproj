@@ -94,6 +94,7 @@
     <Compile Include="Automation\ForgotPasswordLocators.cs" />
     <Compile Include="Automation\CartLocators.cs" />
     <Compile Include="Automation\SeleniumRunner.cs" />
+    <Compile Include="Automation\ExpectedResultsCatalog.cs" />
     <Compile Include="Automation\LoginTestCases.cs" />
     <Compile Include="Automation\RegistrationTestCases.cs" />
     <Compile Include="Automation\ForgotPasswordTestCases.cs" />

@@ -17,7 +17,9 @@ namespace selenium_FastFood.Automation
         public static readonly By[] RegisterNameInputs =
         {
             By.Id("fullName"),
+            By.Id("fullname"),
             By.Name("fullName"),
+            By.Name("fullname"),
             By.Id("name"),
             By.Name("name"),
             By.CssSelector("input[placeholder*='Họ' i]"),
@@ -58,6 +60,8 @@ namespace selenium_FastFood.Automation
 
         public static readonly By[] RegisterConfirmPasswordInputs =
         {
+            By.Id("confirm"),
+            By.Name("confirm"),
             By.Id("confirmPassword"),
             By.Name("confirmPassword"),
             By.Id("rePassword"),

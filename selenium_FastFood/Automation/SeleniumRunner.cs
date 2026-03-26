@@ -1,5 +1,6 @@
 using System;
 using System.IO;
+using System.Threading;
 using OpenQA.Selenium;
 using OpenQA.Selenium.Chrome;
 using OpenQA.Selenium.Interactions;
@@ -40,8 +41,17 @@ namespace selenium_FastFood.Automation
         public string CurrentUrl => _driver.Url;
         public IWebDriver Driver => _driver;
 
-        public void GoHome() => _driver.Navigate().GoToUrl(_baseUrl + "/");
-        public void GoToRegisterDirect() => _driver.Navigate().GoToUrl(_baseUrl + "/AccountView/Register");
+        public void GoHome()
+        {
+            _driver.Navigate().GoToUrl(_baseUrl + "/");
+            WaitForUiReady(TimeSpan.FromSeconds(20));
+        }
+
+        public void GoToRegisterDirect()
+        {
+            _driver.Navigate().GoToUrl(_baseUrl + "/AccountView/Register");
+            WaitForUiReady(TimeSpan.FromSeconds(20));
+        }
 
         public void GoToLoginFromHome()
         {
@@ -68,6 +78,7 @@ namespace selenium_FastFood.Automation
 
         public void WaitLoginForm()
         {
+            WaitForUiReady();
             _wait.Until(d =>
             {
                 try
@@ -84,6 +95,7 @@ namespace selenium_FastFood.Automation
 
         public void WaitRegisterForm()
         {
+            WaitForUiReady();
             _wait.Until(d =>
             {
                 try
@@ -119,20 +131,31 @@ namespace selenium_FastFood.Automation
         public IWebElement RegisterEmailInput => FindRequired(RegisterLocators.RegisterEmailInputs);
         public IWebElement RegisterPasswordInput => FindRequired(RegisterLocators.RegisterPasswordInputs);
         public IWebElement RegisterConfirmPasswordInput => FindRequired(RegisterLocators.RegisterConfirmPasswordInputs);
-        public IWebElement RegisterTermsCheckbox => FindRequired(RegisterLocators.RegisterTermsCheckboxes);
+        public IWebElement RegisterTermsCheckbox => FindOptional(RegisterLocators.RegisterTermsCheckboxes);
         public IWebElement RegisterButton => FindRequired(RegisterLocators.RegisterButtons);
         public IWebElement RegisterLoginLink => FindRequired(RegisterLocators.RegisterLoginLinks);
         public IWebElement CheckoutButton => FindRequired(CartLocators.CheckoutButtons);
 
         public void ClearAndType(IWebElement el, string value)
         {
+            WaitForUiReady();
+            TryScrollIntoView(el);
             el.Click();
             el.Clear();
             el.SendKeys(value ?? string.Empty);
         }
 
-        public void PressTab() => new Actions(_driver).SendKeys(Keys.Tab).Perform();
-        public void PressEnter() => new Actions(_driver).SendKeys(Keys.Enter).Perform();
+        public void PressTab()
+        {
+            WaitForUiReady();
+            new Actions(_driver).SendKeys(Keys.Tab).Perform();
+        }
+
+        public void PressEnter()
+        {
+            WaitForUiReady();
+            new Actions(_driver).SendKeys(Keys.Enter).Perform();
+        }
 
         public string ActiveElementKey()
         {
@@ -177,13 +200,24 @@ namespace selenium_FastFood.Automation
             _wait.Until(d => d.Url.IndexOf("register", StringComparison.OrdinalIgnoreCase) < 0);
         }
 
-        public void GoToCartDirect() => _driver.Navigate().GoToUrl(_baseUrl + "/CartView");
-        public void GoToCheckoutDirect() => _driver.Navigate().GoToUrl(_baseUrl + "/Checkout");
+        public void GoToCartDirect()
+        {
+            _driver.Navigate().GoToUrl(_baseUrl + "/CartView");
+            WaitForUiReady(TimeSpan.FromSeconds(20));
+        }
+
+        public void GoToCheckoutDirect()
+        {
+            _driver.Navigate().GoToUrl(_baseUrl + "/Checkout");
+            WaitForUiReady(TimeSpan.FromSeconds(20));
+        }
 
         public void GoToForgotPasswordFromLogin()
         {
             GoToLoginFromHome();
-            ForgotPassword.Click();
+            var trigger = FindFirstExisting(LoginLocators.ForgotPasswordLinks);
+            Click(trigger);
+            WaitForUiReady();
         }
 
         public int CountElements(By by)
@@ -193,6 +227,7 @@ namespace selenium_FastFood.Automation
 
         public IWebElement FindOptional(By[] locators)
         {
+            WaitForUiReady();
             foreach (var by in locators)
             {
                 try
@@ -208,6 +243,20 @@ namespace selenium_FastFood.Automation
             return null;
         }
 
+        public string TryGetFirstText(By[] locators)
+        {
+            var el = FindOptional(locators);
+            if (el == null) return string.Empty;
+            return (el.Text ?? string.Empty).Trim();
+        }
+
+        public string TryGetHref(By[] locators)
+        {
+            var el = FindOptional(locators);
+            if (el == null) return string.Empty;
+            return (el.GetAttribute("href") ?? string.Empty).Trim();
+        }
+
         public bool UrlContains(string text)
         {
             return CurrentUrl.IndexOf(text, StringComparison.OrdinalIgnoreCase) >= 0;
@@ -217,11 +266,20 @@ namespace selenium_FastFood.Automation
         {
             _wait.Until(d =>
             {
+                WaitForUiReady();
                 var el = d.FindElement(by);
                 if (el.Displayed && el.Enabled)
                 {
-                    el.Click();
-                    return true;
+                    try
+                    {
+                        TryScrollIntoView(el);
+                        el.Click();
+                        return true;
+                    }
+                    catch (ElementClickInterceptedException)
+                    {
+                        return false;
+                    }
                 }
                 return false;
             });
@@ -229,6 +287,7 @@ namespace selenium_FastFood.Automation
 
         private By FindFirstExisting(By[] locators)
         {
+            WaitForUiReady();
             foreach (var by in locators)
             {
                 var found = _driver.FindElements(by);
@@ -240,6 +299,7 @@ namespace selenium_FastFood.Automation
         private IWebElement FindRequired(By[] locators)
         {
             Exception last = null;
+            WaitForUiReady();
             foreach (var by in locators)
             {
                 try
@@ -252,6 +312,91 @@ namespace selenium_FastFood.Automation
                 }
             }
             throw new NoSuchElementException("Không tìm thấy element bắt buộc trên UI (cần chỉnh locator).", last);
+        }
+
+        private void WaitForUiReady(TimeSpan? timeout = null)
+        {
+            var waitTime = timeout ?? TimeSpan.FromSeconds(15);
+            var until = DateTime.UtcNow.Add(waitTime);
+            while (DateTime.UtcNow < until)
+            {
+                if (IsDocumentReady() && !HasBlockingLoaderOverlay())
+                {
+                    return;
+                }
+                Thread.Sleep(120);
+            }
+        }
+
+        private bool IsDocumentReady()
+        {
+            try
+            {
+                var js = _driver as IJavaScriptExecutor;
+                if (js == null) return true;
+                var state = Convert.ToString(js.ExecuteScript("return document.readyState;"));
+                return string.Equals(state, "complete", StringComparison.OrdinalIgnoreCase) ||
+                       string.Equals(state, "interactive", StringComparison.OrdinalIgnoreCase);
+            }
+            catch
+            {
+                return true;
+            }
+        }
+
+        private bool HasBlockingLoaderOverlay()
+        {
+            try
+            {
+                var js = _driver as IJavaScriptExecutor;
+                if (js == null) return false;
+                var script = @"
+                    const selectors = [
+                      '#loadingOverlay',
+                      '#compactPageLoader',
+                      '#ratatouilleLoader',
+                      '.loading-overlay',
+                      '.page-loader-compact',
+                      '.ratatouille-loader'
+                    ];
+                    for (const selector of selectors) {
+                      const nodes = document.querySelectorAll(selector);
+                      for (const el of nodes) {
+                        if (!el || !el.isConnected) continue;
+                        const style = window.getComputedStyle(el);
+                        const rect = el.getBoundingClientRect();
+                        const visible = style.display !== 'none'
+                          && style.visibility !== 'hidden'
+                          && parseFloat(style.opacity || '1') > 0.05
+                          && rect.width > 0
+                          && rect.height > 0;
+                        const blocking = (style.pointerEvents || '') !== 'none';
+                        if (visible && blocking) return true;
+                      }
+                    }
+                    return false;";
+                var result = js.ExecuteScript(script);
+                if (result is bool) return (bool)result;
+                return false;
+            }
+            catch
+            {
+                return false;
+            }
+        }
+
+        private void TryScrollIntoView(IWebElement el)
+        {
+            try
+            {
+                var js = _driver as IJavaScriptExecutor;
+                if (js == null) return;
+                js.ExecuteScript("arguments[0].scrollIntoView({block:'center', inline:'nearest'});", el);
+            }
+            catch
+            {
+                // ignore
+            }
         }
 
         public void Dispose()
